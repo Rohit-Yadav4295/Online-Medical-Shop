@@ -1,0 +1,41 @@
+<!-- store/templates/success.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <div class="text-success mb-4" style="font-size: 4rem;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2 class="card-title mb-3">Payment Successful!</h2>
+                    <p class="card-text mb-4">Your order has been placed successfully. Thank you for your purchase!</p>
+
+                    <div class="mb-4">
+                        <p>Order ID: #{{ order_id|default:"N/A" }}</p>
+                        <p>We've sent a confirmation email to your registered email address.</p>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'orders' %}" class="btn btn-primary">
+                            <i class="fas fa-list me-2"></i>View Your Orders
+                        </a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-home me-2"></i>Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Auto-redirect to orders page after 5 seconds -->
+<script>
+    setTimeout(function() {
+        window.location.href = "{% url 'orders' %}";
+    }, 5000);
+</script>
+{% endblock %}

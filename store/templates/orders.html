@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load custom_filter %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Your Orders</h2>
+
+    {% if orders %}
+        <!-- Pay All Pending Orders Button -->
+        <form method="post" action=".">
+            {% csrf_token %}
+            <input type="hidden" name="pay_all" value="true">
+            <button type="submit" class="btn btn-success mb-3">
+                Pay All Pending Orders
+            </button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr class="{% if order.status %}table-success{% else %}table-warning{% endif %}">
+                        <td>{{ order.product.name }}</td>
+                        <td>{{ order.quantity }}</td>
+                        <td>Rs. {{ order.price|multiply:order.quantity }}</td>
+                        <td>{{ order.date|date:"M d, Y" }}</td>
+                        <td>
+                            {% if order.status %}
+                                <span class="badge badge-success">Paid</span>
+                            {% else %}
+                                <span class="badge badge-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not order.status %}
+                                <form method="post" action=".">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Pay Now
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted">Completed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            You have no orders yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load custom_filter %}
+
+{% block content %}
+<h2>Checkout</h2>
+
+<form method="POST" id="checkout-form">
+    {% csrf_token %}
+
+    <label>
+        <input type="radio" name="payment_method" value="COD" checked>
+        Cash on Delivery
+    </label><br>
+
+    <label>
+        <input type="radio" name="payment_method" value="STRIPE">
+        Pay with Stripe
+    </label><br><br>
+
+    <label>
+        Address:
+        <input type="text" name="address" required>
+    </label><br><br>
+
+    <label>
+        Phone:
+        <input type="text" name="phone" required>
+    </label><br><br>
+
+    <button type="submit">Place Order</button>
+</form>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+document.getElementById('checkout-form').addEventListener('submit', function(event) {
+    const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+
+    if (paymentMethod === 'STRIPE') {
+        event.preventDefault();
+
+        fetch("{% url 'create_checkout_session' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            const stripe = Stripe("{{ stripe_publishable_key }}");
+            stripe.redirectToCheckout({ sessionId: data.id });
+        })
+        .catch(error => console.error('Error:', error));
+    }
+});
+</script>
+{% endblock %}
